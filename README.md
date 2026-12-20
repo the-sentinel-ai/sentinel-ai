@@ -30,6 +30,10 @@
   </a>
 </p>
 
+<p align="center">
+  <img src="docs/preview.png" alt="Sentinel AI Desktop Preview" width="100%" />
+</p>
+
 ---
 
 ## Why Sentinel?

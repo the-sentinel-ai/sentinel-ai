@@ -1,0 +1,44 @@
+[package]
+name = "sentinel-ai"
+version = "0.1.0"
+description = "Autonomous Desktop Security & Reconnaissance Agent"
+authors = ["Sentinel AI Contributors"]
+edition = "2024"
+
+# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+
+[lib]
+# The `_lib` suffix may seem redundant but it is necessary
+# to make the lib name unique and wouldn't conflict with the bin name.
+# This seems to be only an issue on Windows, see https://github.com/rust-lang/cargo/issues/8519
+name = "sentinel_ai_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "process", "sync", "time", "io-util", "fs"] }
+reqwest = { version = "0.12", features = ["json", "stream"] }
+futures-util = "0.3"
+chrono = { version = "0.4", features = ["serde"] }
+regex = "1"
+
+
+# Read the optimization guideline for more details: https://tauri.app/concept/size/#cargo-configuration
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = 3
+panic = "abort"
+strip = true
+
+# rustc 1.100.1 has an ICE in incremental compilation of async Tauri commands
+# (`Mutex<HashMap<String, Window>>: Send` obligation inside `start_agent`
+# coroutine). Disabling incremental compilation in dev eliminates it at the
+# root — every rebuild is a clean pass instead of a coin-flip.
+[profile.dev]
+incremental = false
